@@ -11,6 +11,7 @@ class VrUltrasonicRangeSample {
     this.ambientTemperatureCelsius =
         VrAvatarConstants.defaultAmbientTemperatureCelsius,
     this.confidence = 1.0,
+    this.timestampMicros,
   });
 
   /// Metric distance $\|\mathbf{p}_{\text{head}} - \mathbf{p}_{\text{joy}}\|$
@@ -31,6 +32,9 @@ class VrUltrasonicRangeSample {
 
   /// Measurement confidence in `0.0..1.0`.
   final double confidence;
+
+  /// Optional monotonic capture timestamp in microseconds for freshness checks.
+  final int? timestampMicros;
 
   /// Whether the acoustic distance falls within valid human arm reach (`0.12 m .. 1.65 m`).
   bool get isValidReach =>

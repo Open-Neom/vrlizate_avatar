@@ -19,6 +19,7 @@ class VrCameraLandmarkFrame {
         VrAvatarConstants.defaultCameraHorizontalFovRadians,
     this.verticalFovRadians = VrAvatarConstants.defaultCameraVerticalFovRadians,
     this.confidence = 1.0,
+    this.timestampMicros,
     this.visorCenterUv,
     this.visorNormalizedWidth,
     this.leftShoulderUv,
@@ -40,6 +41,11 @@ class VrCameraLandmarkFrame {
   final double horizontalFovRadians;
   final double verticalFovRadians;
   final double confidence;
+
+  /// Optional monotonic capture timestamp in microseconds used by
+  /// `VrTriCameraBodyFusionEngine` to enforce observation freshness, cross-camera
+  /// synchronization, and replay rejection.
+  final int? timestampMicros;
 
   // --- Camera 3 (Joystick Front / Selfie -> Upper Body & Visor) ---
   /// Center `(u, v)` of the Head/Visor detected in the Joystick front camera.

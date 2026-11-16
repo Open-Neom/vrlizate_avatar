@@ -20,7 +20,13 @@ class VrFullBodyKinematicState {
     required this.anthropometry,
     required this.avatarPose,
     this.stridePhaseRadians = 0.0,
-  });
+    Vector3? centerOfMass,
+    Vector3? extrapolatedCenterOfMass,
+    Vector2? anticipatoryLeanIntent,
+    this.isObservationSpikeHeld = false,
+  }) : _centerOfMass = centerOfMass,
+       _extrapolatedCenterOfMass = extrapolatedCenterOfMass,
+       _anticipatoryLeanIntent = anticipatoryLeanIntent;
 
   /// Solved height of the Visor (Head) above the floor plane ($H_{\text{head}}$) in meters.
   final double headHeightMeters;
@@ -58,4 +64,31 @@ class VrFullBodyKinematicState {
 
   /// Continuous gait cycle phase in radians.
   final double stridePhaseRadians;
+
+  final Vector3? _centerOfMass;
+  final Vector3? _extrapolatedCenterOfMass;
+  final Vector2? _anticipatoryLeanIntent;
+
+  /// True when at least one camera channel experienced an impossible velocity
+  /// jump on this frame and was held by the kinematic spike gate.
+  final bool isObservationSpikeHeld;
+
+  /// Whole-body 3D Center of Mass (`CoM`, meters) relative to the Base of
+  /// Support midpoint on the floor (`+X` right, `+Y` up, `-Z` forward),
+  /// weighted by Winter's segment mass fractions (`HAT = 0.678`, `arms = 0.100`,
+  /// `2 x leg = 0.222`).
+  Vector3 get centerOfMass =>
+      _centerOfMass ?? Vector3(0.0, headHeightMeters * 0.56, 0.0);
+
+  /// Hof (2005) ground-projected Extrapolated Center of Mass (`XCoM`, meters,
+  /// `y = 0`): `p_CoM_ground + v_CoM_ground / sqrt(g / h_CoM)`. Predicts step
+  /// initiation and directional lean intent `100-180 ms` before foot liftoff.
+  Vector3 get extrapolatedCenterOfMass =>
+      _extrapolatedCenterOfMass ?? Vector3.zero();
+
+  /// Normalized anticipatory locomotion/lean vector (`[-1..1]`, `+x` right,
+  /// `+y` forward) derived from [extrapolatedCenterOfMass] excursion over the
+  /// Base of Support.
+  Vector2 get anticipatoryLeanIntent =>
+      _anticipatoryLeanIntent ?? Vector2.zero();
 }

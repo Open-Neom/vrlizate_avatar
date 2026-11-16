@@ -16,6 +16,7 @@ export 'domain/models/vr_ultrasonic_range_sample.dart';
 export 'domain/models/vr_user_anthropometry.dart';
 export 'domain/services/vr_avatar_preset_catalog.dart';
 export 'domain/services/vr_avatar_share_code_codec.dart';
+export 'domain/services/vr_local_avatar_store.dart';
 export 'domain/services/vr_tri_camera_body_fusion_engine.dart';
 export 'domain/services/vr_ultrasonic_tof_solver.dart';
 export 'ui/vr_avatar_editor.dart';

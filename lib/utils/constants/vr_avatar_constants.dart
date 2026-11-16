@@ -142,7 +142,11 @@ abstract final class VrAvatarConstants {
   static const double maxCalibrationVerticalVelocityMetersPerSec = 0.15;
   static const double calibrationHeightGainMarginMeters = 0.02;
   static const double calibrationTargetSampleCount = 10.0;
+  static const int minCalibrationRequiredSamples = 3;
   static const double minCalibrationConfidence = 0.25;
+  static const double minValidCameraObservationConfidence = 0.25;
+  static const int maxCameraObservationAgeMicros = 500000;
+  static const int maxCrossCameraSyncSkewMicros = 250000;
   static const double calibratedHeightRetentionWeight = 0.85;
   static const double calibratedHeightUpdateWeight = 0.15;
   static const double minEffectiveLegLengthMeters = 0.55;
@@ -197,4 +201,25 @@ abstract final class VrAvatarConstants {
   static const double lowVisionUiScaleMultiplier = 1.35;
   static const double minUiScaleMultiplier = 0.75;
   static const double maxUiScaleMultiplier = 2.00;
+
+  // Clean-room 1-Euro Filter, Velocity Spike Gate & Whole-Body CoM/XCoM constants
+  static const double bodyOneEuroMinCutoffHz = 1.8;
+  static const double bodyOneEuroBeta = 0.35;
+  static const double bodyOneEuroDerivCutoffHz = 1.2;
+  static const double maxHeadSpeedMetersPerSec = 9.0;
+  static const double maxHandRelHeadSpeedMetersPerSec = 10.0;
+  static const double maxFootSpeedMetersPerSec = 12.0;
+  static const int maxConsecutiveSpikeRejections = 4;
+  static const double standardGravityMetersPerSec2 = 9.80665;
+  static const double minPendulumComHeightMeters = 0.35;
+  static const double headAndTrunkMassFraction = 0.678;
+  static const double bothArmsMassFraction = 0.100;
+  static const double singleLegMassFraction = 0.111;
+  static const double hatComRatioFromHipToHead = 0.626;
+  static const double legComRatioFromFootToHip = 0.567;
+  static const double hipHeightCapRatioToHead = 0.56;
+  static const double hipHorizontalFollowFactor = 0.50;
+  static const double armMidpointFactor = 0.50;
+  static const double comVelocitySmoothingHz = 8.0;
+  static const double maxAnticipatoryLeanSpanMeters = 0.45;
 }
