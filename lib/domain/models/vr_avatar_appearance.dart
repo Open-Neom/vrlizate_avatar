@@ -4,9 +4,10 @@ import '../../utils/constants/vr_avatar_constants.dart';
 import '../../utils/enums/vr_avatar_pattern.dart';
 import '../../utils/enums/vr_avatar_species.dart';
 import '../../utils/enums/vr_avatar_style.dart';
+import '../../utils/enums/vr_avatar_voice_gender.dart';
 import 'vr_avatar_cosmetic.dart';
 
-/// Public visual description. Height is virtual scale, not physical calibration.
+/// Public avatar presentation. Height describes virtual scale.
 ///
 /// Shapes and materials belong to each renderer. These immutable parameters
 /// describe identity without coupling persistence to bones, URLs or a GPU.
@@ -21,6 +22,7 @@ class VrAvatarAppearance {
     this.headScale = 1,
     this.featureScale = 1,
     this.pattern = VrAvatarPattern.solid,
+    this.voiceGender = VrAvatarVoiceGender.system,
     this.cosmeticId,
   }) : species = species ?? _speciesForStyle(style ?? VrAvatarStyle.explorer) {
     if (style != null && style != this.style) {
@@ -86,6 +88,9 @@ class VrAvatarAppearance {
   final double featureScale;
   final VrAvatarPattern pattern;
 
+  /// Voice requested when this character speaks synthesized text.
+  final VrAvatarVoiceGender voiceGender;
+
   /// One equipped built-in accessory. Availability is enforced by the host;
   /// importing a profile or sharing this string never grants a reward.
   final String? cosmeticId;
@@ -106,6 +111,7 @@ class VrAvatarAppearance {
     double? headScale,
     double? featureScale,
     VrAvatarPattern? pattern,
+    VrAvatarVoiceGender? voiceGender,
     String? cosmeticId,
     bool clearCosmetic = false,
   }) => VrAvatarAppearance(
@@ -117,6 +123,7 @@ class VrAvatarAppearance {
     headScale: headScale ?? this.headScale,
     featureScale: featureScale ?? this.featureScale,
     pattern: pattern ?? this.pattern,
+    voiceGender: voiceGender ?? this.voiceGender,
     cosmeticId: clearCosmetic ? null : cosmeticId ?? this.cosmeticId,
   );
 
@@ -129,6 +136,8 @@ class VrAvatarAppearance {
     VrAvatarConstants.keyHeadScale: headScale,
     VrAvatarConstants.keyFeatureScale: featureScale,
     VrAvatarConstants.keyPattern: pattern.name,
+    if (voiceGender != VrAvatarVoiceGender.system)
+      VrAvatarConstants.keyVoiceGender: voiceGender.name,
     if (cosmeticId != null) 'cosmeticId': cosmeticId,
   };
 
@@ -168,6 +177,13 @@ class VrAvatarAppearance {
                 VrAvatarPattern.values,
               )
             : VrAvatarPattern.solid,
+        voiceGender: json.containsKey(VrAvatarConstants.keyVoiceGender)
+            ? _readEnum(
+                json,
+                VrAvatarConstants.keyVoiceGender,
+                VrAvatarVoiceGender.values,
+              )
+            : VrAvatarVoiceGender.system,
         cosmeticId: cosmetic as String?,
       );
     } on ArgumentError catch (error) {
@@ -187,6 +203,7 @@ class VrAvatarAppearance {
       other.headScale == headScale &&
       other.featureScale == featureScale &&
       other.pattern == pattern &&
+      other.voiceGender == voiceGender &&
       other.cosmeticId == cosmeticId;
 
   @override
@@ -198,6 +215,7 @@ class VrAvatarAppearance {
     headScale,
     featureScale,
     pattern,
+    voiceGender,
     cosmeticId,
   );
 }

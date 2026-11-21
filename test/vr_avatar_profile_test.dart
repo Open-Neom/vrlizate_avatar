@@ -4,6 +4,38 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vrlizate_avatar/vrlizate_avatar.dart';
 
 void main() {
+  test(
+    'synthesized voice survives sharing and editing independently of species',
+    () {
+      for (final voice in VrAvatarVoiceGender.values) {
+        final profile = VrAvatarProfile(
+          profileId: 'avatar',
+          appearance: VrAvatarAppearance(voiceGender: voice),
+        );
+        final code = VrAvatarShareCodeCodec.encode(
+          profile,
+          includePreferences: false,
+        );
+        final imported = VrAvatarShareCodeCodec.decodeAppearance(code);
+        expect(
+          imported.copyWith(species: VrAvatarSpecies.robot).voiceGender,
+          voice,
+        );
+      }
+      final legacy = VrAvatarAppearance().toJson();
+      expect(legacy.containsKey('voiceGender'), isFalse);
+      expect(
+        VrAvatarAppearance.fromJson(legacy).voiceGender,
+        VrAvatarVoiceGender.system,
+      );
+      expect(
+        () =>
+            VrAvatarAppearance.fromJson({...legacy, 'voiceGender': 'unknown'}),
+        throwsFormatException,
+      );
+    },
+  );
+
   test('legacy v1 profiles infer species and neutral customization', () {
     for (final (style, species) in [
       (VrAvatarStyle.explorer, VrAvatarSpecies.human),

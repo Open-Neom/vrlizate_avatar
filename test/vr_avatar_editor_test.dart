@@ -47,6 +47,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Franjas').last);
     await tester.pumpAndSettle();
+    final voice = find.byType(DropdownButtonFormField<VrAvatarVoiceGender>);
+    await reveal(tester, voice);
+    await tester.tap(voice);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Neutra').last);
+    await tester.pumpAndSettle();
     final save = find.byKey(const ValueKey('avatar-save'));
     await reveal(tester, save);
     await tester.tap(save);
@@ -55,6 +61,7 @@ void main() {
     expect(saved?.appearance.species, VrAvatarSpecies.axolotl);
     expect(saved?.appearance.featureScale, 1.3);
     expect(saved?.appearance.pattern, VrAvatarPattern.stripes);
+    expect(saved?.appearance.voiceGender, VrAvatarVoiceGender.neutral);
     expect(tester.takeException(), isNull);
   });
 

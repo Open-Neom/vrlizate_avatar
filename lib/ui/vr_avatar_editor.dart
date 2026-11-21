@@ -8,6 +8,7 @@ import '../domain/models/vr_avatar_profile.dart';
 import '../utils/constants/vr_avatar_constants.dart';
 import '../utils/enums/vr_avatar_pattern.dart';
 import '../utils/enums/vr_avatar_species.dart';
+import '../utils/enums/vr_avatar_voice_gender.dart';
 import 'vr_avatar_labels.dart';
 import 'vr_avatar_preview.dart';
 
@@ -228,6 +229,30 @@ class _VrAvatarEditorState extends State<VrAvatarEditor> {
                     _change(
                       _draft.copyWith(
                         appearance: appearance.copyWith(pattern: pattern),
+                      ),
+                    );
+                  }
+                },
+        ),
+        const SizedBox(height: 24),
+        DropdownButtonFormField<VrAvatarVoiceGender>(
+          key: ValueKey('avatar-voice-${appearance.voiceGender.name}'),
+          initialValue: appearance.voiceGender,
+          decoration: InputDecoration(labelText: labels.voiceGender),
+          items: [
+            for (final voice in VrAvatarVoiceGender.values)
+              DropdownMenuItem(
+                value: voice,
+                child: Text(labels.voiceGenderName(voice)),
+              ),
+          ],
+          onChanged: _saving
+              ? null
+              : (voice) {
+                  if (voice != null) {
+                    _change(
+                      _draft.copyWith(
+                        appearance: appearance.copyWith(voiceGender: voice),
                       ),
                     );
                   }

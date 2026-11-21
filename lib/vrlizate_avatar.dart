@@ -30,5 +30,6 @@ export 'utils/enums/vr_avatar_emote.dart';
 export 'utils/enums/vr_avatar_pattern.dart';
 export 'utils/enums/vr_avatar_species.dart';
 export 'utils/enums/vr_avatar_style.dart';
+export 'utils/enums/vr_avatar_voice_gender.dart';
 export 'utils/enums/vr_body_posture_state.dart';
 export 'utils/enums/vr_camera_stream_role.dart';

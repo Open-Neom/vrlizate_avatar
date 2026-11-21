@@ -7,6 +7,7 @@ abstract final class VrAvatarConstants {
   static const String keyHeadScale = 'headScale';
   static const String keyFeatureScale = 'featureScale';
   static const String keyPattern = 'pattern';
+  static const String keyVoiceGender = 'voiceGender';
   static const String keyShowOwnBody = 'showOwnBody';
   static const String keyShowNameplates = 'showNameplates';
   static const String keyProximityVoiceEnabled = 'proximityVoiceEnabled';

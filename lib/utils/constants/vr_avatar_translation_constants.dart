@@ -3,6 +3,11 @@ abstract final class VrAvatarTranslationConstants {
   static const String title = 'Tu avatar';
   static const String appearance = 'Apariencia';
   static const String style = 'Estilo';
+  static const String voiceGender = 'Voz del avatar';
+  static const String systemVoice = 'Del dispositivo';
+  static const String maleVoice = 'Masculina';
+  static const String femaleVoice = 'Femenina';
+  static const String neutralVoice = 'Neutra';
   static const String species = 'Especie';
   static const String human = 'Humano';
   static const String fox = 'Zorro';

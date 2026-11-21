@@ -2,6 +2,7 @@ import '../utils/constants/vr_avatar_translation_constants.dart';
 import '../utils/enums/vr_avatar_pattern.dart';
 import '../utils/enums/vr_avatar_species.dart';
 import '../utils/enums/vr_avatar_style.dart';
+import '../utils/enums/vr_avatar_voice_gender.dart';
 
 /// Host-injected strings: use the existing SINT translation service if desired.
 class VrAvatarLabels {
@@ -9,6 +10,11 @@ class VrAvatarLabels {
     this.title = VrAvatarTranslationConstants.title,
     this.appearance = VrAvatarTranslationConstants.appearance,
     this.style = VrAvatarTranslationConstants.style,
+    this.voiceGender = VrAvatarTranslationConstants.voiceGender,
+    this.systemVoice = VrAvatarTranslationConstants.systemVoice,
+    this.maleVoice = VrAvatarTranslationConstants.maleVoice,
+    this.femaleVoice = VrAvatarTranslationConstants.femaleVoice,
+    this.neutralVoice = VrAvatarTranslationConstants.neutralVoice,
     this.species = VrAvatarTranslationConstants.species,
     this.human = VrAvatarTranslationConstants.human,
     this.fox = VrAvatarTranslationConstants.fox,
@@ -41,6 +47,11 @@ class VrAvatarLabels {
   final String title;
   final String appearance;
   final String style;
+  final String voiceGender;
+  final String systemVoice;
+  final String maleVoice;
+  final String femaleVoice;
+  final String neutralVoice;
   final String species;
   final String human;
   final String fox;
@@ -68,6 +79,13 @@ class VrAvatarLabels {
   final String saving;
   final String saved;
   final String saveError;
+
+  String voiceGenderName(VrAvatarVoiceGender value) => switch (value) {
+    VrAvatarVoiceGender.system => systemVoice,
+    VrAvatarVoiceGender.male => maleVoice,
+    VrAvatarVoiceGender.female => femaleVoice,
+    VrAvatarVoiceGender.neutral => neutralVoice,
+  };
 
   String speciesName(VrAvatarSpecies value) => switch (value) {
     VrAvatarSpecies.human => human,
