@@ -1,7 +1,8 @@
 # Changelog
 
-## 1.0.0 - 2026-11-06
+## 1.0.0 - 2026-11-25
 
+- Add avatar voice gender profile (`VrAvatarVoiceProfile`) and editor selection for localized TTS synthesis.
 - Require camera role validation, landmark confidence (`>= 0.25`), camera-2 grounded-feet verification, monotonic timestamp freshness/cross-camera sync, and multi-sample anti-replay gating (`minCalibrationRequiredSamples = 3`) in experimental `VrTriCameraBodyFusionEngine` (`A08`).
 - Promoted `vrlizate_avatar` to stable `1.0.0` following the Open Neom modular directory architecture (`lib/utils/constants/`, `lib/utils/enums/`, `lib/domain/models/`, `lib/domain/services/`, `lib/ui/`).
 - Added Tri-Camera + Ultrasonic ToF Body Pose & Anthropometry Fusion Engine (`VrTriCameraBodyFusionEngine`, `VrUltrasonicTofSolver`, `VrUserAnthropometry`, `VrCameraLandmarkFrame`, `VrFusedBodyKinematics`) combining Visor Front Camera, Joystick Rear Camera (floor & feet), Joystick Front Camera (hands, torso & visor), and 20 kHz Ultrasonic ToF distance ($d_{VJ}$).
