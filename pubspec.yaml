@@ -3,6 +3,13 @@ description: Avatar appearance, VR preferences, social emotes, presets, share co
 version: 1.0.0
 homepage: https://github.com/Open-Neom/vrlizate_avatar
 repository: https://github.com/Open-Neom/vrlizate_avatar
+issue_tracker: https://github.com/Open-Neom/vrlizate_avatar/issues
+topics:
+  - vr
+  - virtual-reality
+  - avatar
+  - three-d
+  - flutter
 
 environment:
   sdk: ^3.10.8
