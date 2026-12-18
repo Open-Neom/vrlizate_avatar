@@ -1,91 +1,99 @@
 # vrlizate_avatar
 
-The avatar extension of an existing Open Neom profile. This package owns avatar
-appearance, social emotes, curated presets, share codes, and personal VR
-preferences, with a lightweight Flutter editor and a 2D illustration suitable
-for an editor or spatial room texture.
+![Arquitectura de vrlizate_avatar](doc/overview.png)
 
-It does not replace `neom_profile`, create accounts, introduce another state
-manager, or duplicate IPD, tracking, joystick or viewer calibration from
-`vrlizate_scene` and `vrlizate_joystick`.
+Sistema de identidad espacial y personalización de avatares 3D para el **VRlizate SDK** (`v1.0.0`): 6 especies procedurales, editor visual ligero en Flutter, vista previa 2D/3D, emotes sociales, lip-sync por voz, cosméticos de expedición, códigos compartibles `VRLZ-AV1:` y preferencias personales de comodidad VR.
 
-```dart
-VrAvatarEditor(
-  initialValue: avatarForCurrentProfile,
-  displayName: profileService.profile.name,
-  onSave: (avatar) => avatarStore.save(avatar.profileId, avatar.toJson()),
-)
+> Versión actual: **1.0.0**. Consulta [CHANGELOG.md](CHANGELOG.md). Desacoplado de autenticación, bases de datos y renderizadores: tu app anfitriona conserva la autoridad sobre la cuenta y el almacenamiento.
+
+---
+
+## ¿Qué resuelve y cuándo usarlo?
+
+- **Personalización inmediata sin artistas 3D:** ofrece 6 especies (`human`, `robot`, `orb`, `fox`, `axolotl`, `sprout`) con colores cuerpo/acento ARGB, altura (`1.0–2.2 m`), escala de cabeza/rasgos y patrones (`solid`, `spots`, `stripes`).
+- **Editor listo para incrustar (`VrAvatarEditor`):** permite editar y guardar cambios sobre tu propio servicio de perfil; conserva el borrador ante errores de red y descarta escrituras obsoletas si cambia de sesión.
+- **Emotes y voz reactiva (`VrAvatarEmoteState`):** anima cabeza, manos y apertura de boca en `neutral`, `wave`, `nod`, `cheer`, `point` y `speaking`.
+- **Portabilidad con códigos `VRLZ-AV1:` (`VrAvatarShareCodeCodec`):** comparte avatares entre dispositivos en un string base64url validado (separando apariencia pública de preferencias privadas).
+
+---
+
+## Instalación
+
+```yaml
+dependencies:
+  vrlizate_avatar: ^1.0.0
 ```
 
-The host obtains `profileId` from its existing authenticated profile service and
-applies its AuthGuard. The ID in this model is a reference, never authentication
-proof. Scope storage by authenticated owner; never accept a claimed profile ID
-as authorization. The editor reports save failures without discarding the draft
-and ignores stale save completions when the host changes identity.
+---
 
-## Spatial rooms and rendering
+## Ejemplos de implementación
 
-`VrAvatarAppearance.species` selects a human, robot, floating orb, fox, axolotl
-or botanical being (`human`, `robot`, `orb`, `fox`, `axolotl`, `sprout`). Every
-species supports opaque ARGB body/accent colors, virtual height (1–2.2 m), head
-scale (0.8–1.25), feature scale (0.6–1.4), and `solid`, `spots` or `stripes`
-patterns. Feature scale changes ears, gills, leaves, antenna or orbital fins;
-for an orb, head scale changes its core. `copyWith` validates changes.
+Consulta los 3 escenarios verificables en [example/vrlizate_avatar_example.dart](example/vrlizate_avatar_example.dart).
+
+### 1. Incrustar el editor visual conectado a tu perfil host (`VrAvatarEditor`)
 
 ```dart
-final appearance = VrAvatarAppearance(
-  species: VrAvatarSpecies.axolotl,
-  bodyColorArgb: 0xff8258c9,
-  accentColorArgb: 0xff7ef0dd,
-  headScale: 1.1,
-  featureScale: 1.25,
-  pattern: VrAvatarPattern.spots,
+import 'package:vrlizate_avatar/vrlizate_avatar.dart';
+
+VrAvatarEditor(
+  initialValue: avatarForCurrentProfile,
+  displayName: currentUser.name,
+  onSave: (avatar) => myAvatarStore.save(avatar.profileId, avatar.toJson()),
 );
 ```
 
-## Social Emotes, Presets & Share Codes (1.0.0)
+### 2. Crear una apariencia desde catálogo y exportar código `VRLZ-AV1:`
 
-- **`VrAvatarEmote` & `VrAvatarEmoteState`**: Evaluate animated head/hand pose
-  offsets and voice-amplitude mouth openness for `neutral`, `wave`, `nod`,
-  `cheer`, `point`, and `speaking` at any `elapsedSeconds`.
-- **`VrAvatarPresetCatalog`**: Access curated built-in appearances and default
-  species presets (`explorer`, `cyber-bot`, `lumen-orb`, `ember-fox`,
-  `coral-axolotl`, `moss-sprout`).
-- **`VrAvatarShareCodeCodec`**: Encode and decode `VrAvatarProfile` into compact
-  `VRLZ-AV1:` base64url strings for cross-device sharing.
+```dart
+final appearance = VrAvatarPresetCatalog.defaultForSpecies(
+  VrAvatarSpecies.axolotl,
+).copyWith(
+  bodyColorArgb: 0xff8258c9,
+  accentColorArgb: 0xff7ef0dd,
+  pattern: VrAvatarPattern.spots,
+);
 
-## Persistence, presence and preferences
+final profile = VrAvatarProfile(profileId: 'user_42', appearance: appearance);
+final code = VrAvatarShareCodeCodec.encode(profile, includePreferences: false);
+final imported = VrAvatarShareCodeCodec.decode(code, overrideProfileId: 'friend_99');
+```
 
-- `VrAvatarProfile.toJson()` / `fromJson()` are the private versioned persistence
-  representation. Unsupported schemas, missing data and invalid values fail
-  explicitly instead of silently changing the user's settings.
-- `toPublicJson()` includes only schema, profile reference and appearance. It
-  excludes private preferences.
-- `showOwnBody`, `showNameplates`, `personalSpaceMeters` and
-  `proximityVoiceEnabled` are **preferences for a consuming host**, not automatic
-  engine behavior.
-- Localized `VrAvatarLabels` can be populated by SINT without a new translation
-  framework. Spanish labels are provided by default via
-  `VrAvatarTranslationConstants`.
+### 3. Evaluar emotes sociales y apertura de boca por amplitud de voz
 
-## Validation
+```dart
+final speaking = VrAvatarEmoteState.evaluate(
+  emote: VrAvatarEmote.speaking,
+  elapsedSeconds: elapsed,
+  voiceAmplitude: micLevel,
+);
+// speaking.mouthOpenness (0.0..1.0) y speaking.pose listos para vrlizate_scene
+```
 
-Run `flutter test` and `flutter analyze`.
+---
 
-## Expedition cosmetics
+## API principal y reglas de seguridad
 
-`VrAvatarCosmeticCatalog` supplies four built-in accessories:
-`expedition_canopy`, `expedition_aurora`, `expedition_neon`,
-`expedition_wayfinder`. Equip at most one with
-`appearance.copyWith(cosmeticId: id)`; remove it with
-`copyWith(clearCosmetic: true)`. `cosmeticId` is omitted from JSON when absent,
-so existing profiles keep their representation. Unknown IDs are rejected.
-Both the 2D preview and `vrlizate_scene` avatar renderer draw these accessories
-with existing shapes and materials; no textures, remote URLs or timers are added.
+| Clase | Función principal |
+| --- | --- |
+| `VrAvatarProfile` & `VrAvatarAppearance` | Modelo inmutable validado (`toJson` privado vs. `toPublicJson` sin preferencias). |
+| `VrAvatarPresetCatalog` | 6 presets curados (`explorer`, `cyber-bot`, `lumen-orb`, `ember-fox`, `coral-axolotl`, `moss-sprout`). |
+| `VrAvatarShareCodeCodec` | Codificador/decodificador compacto `VRLZ-AV1:`. |
+| `VrAvatarEmote` & `VrAvatarEmoteState` | Animación procedural de gestos sociales y lip-sync de voz. |
+| `VrAvatarCosmeticCatalog` | 4 accesorios de expedición (`expedition_canopy`, `expedition_aurora`, `expedition_neon`, `expedition_wayfinder`). |
+| `VrAvatarEditor` & `VrAvatarPreview` | Widgets Flutter ligeros con etiquetas en español (`VrAvatarTranslationConstants`). |
+| `VrTriCameraBodyFusionEngine` & `VrUltrasonicTofSolver` | Cinemática de cuerpo/hombros y fusión multi-cámara para avatares en 3D. |
 
-The catalog describes visuals, not ownership. The host must derive availability
-from the current account/profile's persisted expedition, validate asynchronous
-identity changes, and reject equip operations without that reward. A profile or
-share code containing a cosmetic ID does not grant it. In Open Neom this is
-connected by `NeomVrExpeditionRewards` and `VrAvatarRoomPresenter` using the
-existing local passport and avatar store. Species remain freely customizable.
+> **Regla de autoridad:** `profileId` es una referencia, nunca una prueba de autenticación, y un `cosmeticId` dentro de un JSON o código compartido nunca otorga propiedad por sí mismo: la app anfitriona debe validar el dueño autenticado y el pasaporte de recompensas antes de equipar o guardar.
+
+---
+
+## Verificación
+
+```sh
+flutter analyze
+flutter test
+```
+
+## Licencia
+
+Apache License 2.0 — consulta [LICENSE](LICENSE).
