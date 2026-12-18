@@ -1,3 +1,6 @@
+import 'package:sint/sint.dart';
+import 'package:vrlizate_commons/vrlizate_commons.dart';
+
 abstract final class VrAvatarTranslationConstants {
   static const String defaultPreviewSemanticLabel = 'Avatar';
   static const String title = 'Tu avatar';
@@ -49,4 +52,109 @@ abstract final class VrAvatarTranslationConstants {
   static const String highContrastWireframeLabel =
       'Contornos de alto contraste para baja visión';
   static const String colorblindSafePaletteLabel = 'Paleta segura para daltonismo';
+
+  static const Map<String, String> esTranslations = <String, String>{
+    defaultPreviewSemanticLabel: defaultPreviewSemanticLabel,
+    title: title,
+    appearance: appearance,
+    style: style,
+    voiceGender: voiceGender,
+    systemVoice: systemVoice,
+    maleVoice: maleVoice,
+    femaleVoice: femaleVoice,
+    neutralVoice: neutralVoice,
+    species: species,
+    human: human,
+    fox: fox,
+    axolotl: axolotl,
+    sprout: sprout,
+    headSize: headSize,
+    featureSize: featureSize,
+    pattern: pattern,
+    solid: solid,
+    spots: spots,
+    stripes: stripes,
+    explorer: explorer,
+    robot: robot,
+    orb: orb,
+    bodyColor: bodyColor,
+    accentColor: accentColor,
+    virtualHeight: virtualHeight,
+    preferences: preferences,
+    showOwnBody: showOwnBody,
+    showNameplates: showNameplates,
+    proximityVoice: proximityVoice,
+    voiceHint: voiceHint,
+    personalSpace: personalSpace,
+    save: save,
+    saving: saving,
+    saved: saved,
+    saveError: saveError,
+    accessibilityTitle: accessibilityTitle,
+    postureAdaptiveAutoLabel: postureAdaptiveAutoLabel,
+    postureSeatedWheelchairLabel: postureSeatedWheelchairLabel,
+    postureStandingRoomscaleLabel: postureStandingRoomscaleLabel,
+    postureOneHandedReachLabel: postureOneHandedReachLabel,
+    highContrastWireframeLabel: highContrastWireframeLabel,
+    colorblindSafePaletteLabel: colorblindSafePaletteLabel,
+  };
+
+  static const Map<String, String> enTranslations = <String, String>{
+    defaultPreviewSemanticLabel: 'Avatar',
+    title: 'Your avatar',
+    appearance: 'Appearance',
+    style: 'Style',
+    voiceGender: 'Avatar voice',
+    systemVoice: 'Device default',
+    maleVoice: 'Male',
+    femaleVoice: 'Female',
+    neutralVoice: 'Neutral',
+    species: 'Species',
+    human: 'Human',
+    fox: 'Fox',
+    axolotl: 'Axolotl',
+    sprout: 'Botanical',
+    headSize: 'Head size',
+    featureSize: 'Feature size',
+    pattern: 'Pattern',
+    solid: 'Solid',
+    spots: 'Spots',
+    stripes: 'Stripes',
+    explorer: 'Explorer',
+    robot: 'Robot',
+    orb: 'Orb',
+    bodyColor: 'Primary color',
+    accentColor: 'Accent color',
+    virtualHeight: 'Virtual height',
+    preferences: 'Virtual reality preferences',
+    showOwnBody: 'Show my virtual body',
+    showNameplates: 'Show other avatars\' names',
+    proximityVoice: 'Join proximity voice',
+    voiceHint: 'The platform connects audio and requests microphone access.',
+    personalSpace: 'Personal space',
+    save: 'Save avatar',
+    saving: 'Saving…',
+    saved: 'Avatar saved',
+    saveError: 'Could not save. Your changes are still preserved.',
+    accessibilityTitle: 'Universal accessibility & posture',
+    postureAdaptiveAutoLabel: 'Automatic adaptive',
+    postureSeatedWheelchairLabel: 'Seated / Wheelchair (assisted eye elevation)',
+    postureStandingRoomscaleLabel: 'Standing / Room-scale',
+    postureOneHandedReachLabel: 'One-handed use (extended reach)',
+    highContrastWireframeLabel: 'High-contrast outlines for low vision',
+    colorblindSafePaletteLabel: 'Colorblind-safe palette',
+  };
+
+  static void registerTranslations() {
+    VrTranslationRegistry.registerModule(
+      moduleId: 'vrlizate_avatar',
+      es: esTranslations,
+      en: enTranslations,
+    );
+  }
+
+  static String localized(String key) {
+    registerTranslations();
+    return key.tr;
+  }
 }
