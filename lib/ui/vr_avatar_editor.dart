@@ -6,6 +6,11 @@ import '../domain/models/vr_avatar_appearance.dart';
 import '../domain/models/vr_avatar_preferences.dart';
 import '../domain/models/vr_avatar_profile.dart';
 import '../utils/constants/vr_avatar_constants.dart';
+import '../utils/enums/vr_avatar_expression.dart';
+import '../utils/enums/vr_avatar_eyewear.dart';
+import '../utils/enums/vr_avatar_face_shape.dart';
+import '../utils/enums/vr_avatar_facial_hair.dart';
+import '../utils/enums/vr_avatar_hair_style.dart';
 import '../utils/enums/vr_avatar_pattern.dart';
 import '../utils/enums/vr_avatar_species.dart';
 import '../utils/enums/vr_avatar_voice_gender.dart';
@@ -166,6 +171,171 @@ class _VrAvatarEditorState extends State<VrAvatarEditor> {
               appearance: appearance.copyWith(accentColorArgb: color),
             ),
           ),
+        ),
+        if (appearance.species == VrAvatarSpecies.human) ...[
+          const SizedBox(height: 12),
+          _palette(
+            labels.skinTone,
+            appearance.skinToneArgb,
+            (color) => _change(
+              _draft.copyWith(
+                appearance: appearance.copyWith(skinToneArgb: color),
+              ),
+            ),
+            colors: VrAvatarAppearance.skinTonePalette,
+          ),
+          const SizedBox(height: 12),
+          _palette(
+            labels.hairColor,
+            appearance.hairColorArgb,
+            (color) => _change(
+              _draft.copyWith(
+                appearance: appearance.copyWith(hairColorArgb: color),
+              ),
+            ),
+            colors: VrAvatarAppearance.hairColorPalette,
+          ),
+          const SizedBox(height: 12),
+          _palette(
+            labels.eyeColor,
+            appearance.eyeColorArgb,
+            (color) => _change(
+              _draft.copyWith(
+                appearance: appearance.copyWith(eyeColorArgb: color),
+              ),
+            ),
+            colors: VrAvatarAppearance.eyeColorPalette,
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<VrAvatarHairStyle>(
+            key: ValueKey(
+              '${VrAvatarConstants.hairStyleFieldKeyPrefix}${appearance.hairStyle.name}',
+            ),
+            initialValue: appearance.hairStyle,
+            decoration: InputDecoration(labelText: labels.hairStyle),
+            items: [
+              for (final style in VrAvatarHairStyle.values)
+                DropdownMenuItem(
+                  value: style,
+                  child: Text(labels.hairStyleName(style)),
+                ),
+            ],
+            onChanged: _saving
+                ? null
+                : (style) {
+                    if (style != null) {
+                      _change(
+                        _draft.copyWith(
+                          appearance: appearance.copyWith(hairStyle: style),
+                        ),
+                      );
+                    }
+                  },
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<VrAvatarFacialHair>(
+            key: ValueKey(
+              '${VrAvatarConstants.facialHairFieldKeyPrefix}${appearance.facialHair.name}',
+            ),
+            initialValue: appearance.facialHair,
+            decoration: InputDecoration(labelText: labels.facialHair),
+            items: [
+              for (final beard in VrAvatarFacialHair.values)
+                DropdownMenuItem(
+                  value: beard,
+                  child: Text(labels.facialHairName(beard)),
+                ),
+            ],
+            onChanged: _saving
+                ? null
+                : (beard) {
+                    if (beard != null) {
+                      _change(
+                        _draft.copyWith(
+                          appearance: appearance.copyWith(facialHair: beard),
+                        ),
+                      );
+                    }
+                  },
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<VrAvatarFaceShape>(
+            key: ValueKey(
+              '${VrAvatarConstants.faceShapeFieldKeyPrefix}${appearance.faceShape.name}',
+            ),
+            initialValue: appearance.faceShape,
+            decoration: InputDecoration(labelText: labels.faceShape),
+            items: [
+              for (final shape in VrAvatarFaceShape.values)
+                DropdownMenuItem(
+                  value: shape,
+                  child: Text(labels.faceShapeName(shape)),
+                ),
+            ],
+            onChanged: _saving
+                ? null
+                : (shape) {
+                    if (shape != null) {
+                      _change(
+                        _draft.copyWith(
+                          appearance: appearance.copyWith(faceShape: shape),
+                        ),
+                      );
+                    }
+                  },
+          ),
+        ],
+        const SizedBox(height: 12),
+        DropdownButtonFormField<VrAvatarEyewear>(
+          key: ValueKey(
+            '${VrAvatarConstants.eyewearFieldKeyPrefix}${appearance.eyewear.name}',
+          ),
+          initialValue: appearance.eyewear,
+          decoration: InputDecoration(labelText: labels.eyewear),
+          items: [
+            for (final eyewear in VrAvatarEyewear.values)
+              DropdownMenuItem(
+                value: eyewear,
+                child: Text(labels.eyewearName(eyewear)),
+              ),
+          ],
+          onChanged: _saving
+              ? null
+              : (eyewear) {
+                  if (eyewear != null) {
+                    _change(
+                      _draft.copyWith(
+                        appearance: appearance.copyWith(eyewear: eyewear),
+                      ),
+                    );
+                  }
+                },
+        ),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<VrAvatarExpression>(
+          key: ValueKey(
+            '${VrAvatarConstants.expressionFieldKeyPrefix}${appearance.expression.name}',
+          ),
+          initialValue: appearance.expression,
+          decoration: InputDecoration(labelText: labels.expression),
+          items: [
+            for (final expr in VrAvatarExpression.values)
+              DropdownMenuItem(
+                value: expr,
+                child: Text(labels.expressionName(expr)),
+              ),
+          ],
+          onChanged: _saving
+              ? null
+              : (expr) {
+                  if (expr != null) {
+                    _change(
+                      _draft.copyWith(
+                        appearance: appearance.copyWith(expression: expr),
+                      ),
+                    );
+                  }
+                },
         ),
         const SizedBox(height: 12),
         Text(
@@ -372,7 +542,12 @@ class _VrAvatarEditorState extends State<VrAvatarEditor> {
     ],
   );
 
-  Widget _palette(String title, int selected, ValueChanged<int> onSelected) =>
+  Widget _palette(
+    String title,
+    int selected,
+    ValueChanged<int> onSelected, {
+    List<int> colors = VrAvatarAppearance.palette,
+  }) =>
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -382,7 +557,7 @@ class _VrAvatarEditorState extends State<VrAvatarEditor> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final color in {...VrAvatarAppearance.palette, selected})
+              for (final color in {...colors, selected})
                 Semantics(
                   label:
                       '$title${VrAvatarConstants.spaceSeparator}${VrAvatarConstants.hexPrefix}${color.toRadixString(16).substring(2)}',

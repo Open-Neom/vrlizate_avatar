@@ -27,6 +27,14 @@ abstract final class VrAvatarTranslationConstants {
   static const String orb = 'Orbe';
   static const String bodyColor = 'Color principal';
   static const String accentColor = 'Color de detalles';
+  static const String skinTone = 'Tono de piel';
+  static const String hairColor = 'Color de cabello';
+  static const String eyeColor = 'Color de ojos';
+  static const String hairStyle = 'Peinado';
+  static const String facialHair = 'Barba y bigote';
+  static const String eyewear = 'Lentes / Visor';
+  static const String faceShape = 'Forma de rostro';
+  static const String expression = 'Expresión y personalidad';
   static const String virtualHeight = 'Altura virtual';
   static const String preferences = 'Preferencias de realidad virtual';
   static const String showOwnBody = 'Mostrar mi cuerpo virtual';
@@ -79,6 +87,14 @@ abstract final class VrAvatarTranslationConstants {
     orb: orb,
     bodyColor: bodyColor,
     accentColor: accentColor,
+    skinTone: skinTone,
+    hairColor: hairColor,
+    eyeColor: eyeColor,
+    hairStyle: hairStyle,
+    facialHair: facialHair,
+    eyewear: eyewear,
+    faceShape: faceShape,
+    expression: expression,
     virtualHeight: virtualHeight,
     preferences: preferences,
     showOwnBody: showOwnBody,
@@ -125,6 +141,14 @@ abstract final class VrAvatarTranslationConstants {
     orb: 'Orb',
     bodyColor: 'Primary color',
     accentColor: 'Accent color',
+    skinTone: 'Skin tone',
+    hairColor: 'Hair color',
+    eyeColor: 'Eye color',
+    hairStyle: 'Hairstyle',
+    facialHair: 'Facial hair',
+    eyewear: 'Eyewear',
+    faceShape: 'Face shape',
+    expression: 'Expression & personality',
     virtualHeight: 'Virtual height',
     preferences: 'Virtual reality preferences',
     showOwnBody: 'Show my virtual body',

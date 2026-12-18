@@ -1,6 +1,11 @@
 import 'package:flutter/foundation.dart';
 
 import '../../utils/constants/vr_avatar_constants.dart';
+import '../../utils/enums/vr_avatar_expression.dart';
+import '../../utils/enums/vr_avatar_eyewear.dart';
+import '../../utils/enums/vr_avatar_face_shape.dart';
+import '../../utils/enums/vr_avatar_facial_hair.dart';
+import '../../utils/enums/vr_avatar_hair_style.dart';
 import '../../utils/enums/vr_avatar_pattern.dart';
 import '../../utils/enums/vr_avatar_species.dart';
 import '../../utils/enums/vr_avatar_style.dart';
@@ -24,6 +29,17 @@ class VrAvatarAppearance {
     this.pattern = VrAvatarPattern.solid,
     this.voiceGender = VrAvatarVoiceGender.system,
     this.cosmeticId,
+    this.skinToneArgb = defaultSkinToneArgb,
+    this.hairColorArgb = defaultHairColorArgb,
+    this.eyeColorArgb = defaultEyeColorArgb,
+    this.hairStyle = VrAvatarHairStyle.classic,
+    this.facialHair = VrAvatarFacialHair.none,
+    this.eyewear = VrAvatarEyewear.none,
+    this.faceShape = VrAvatarFaceShape.balanced,
+    this.expression = VrAvatarExpression.friendly,
+    this.jawWidth = 1.0,
+    this.noseScale = 1.0,
+    this.browTilt = 0.0,
   }) : species = species ?? _speciesForStyle(style ?? VrAvatarStyle.explorer) {
     if (style != null && style != this.style) {
       throw ArgumentError.value(
@@ -34,6 +50,9 @@ class VrAvatarAppearance {
     }
     _opaqueColor(bodyColorArgb, VrAvatarConstants.keyBodyColorArgb);
     _opaqueColor(accentColorArgb, VrAvatarConstants.keyAccentColorArgb);
+    _opaqueColor(skinToneArgb, VrAvatarConstants.keySkinToneArgb);
+    _opaqueColor(hairColorArgb, VrAvatarConstants.keyHairColorArgb);
+    _opaqueColor(eyeColorArgb, VrAvatarConstants.keyEyeColorArgb);
     if (cosmeticId != null && !VrAvatarCosmeticCatalog.isKnown(cosmeticId!)) {
       throw ArgumentError.value(
         cosmeticId,
@@ -59,6 +78,24 @@ class VrAvatarAppearance {
       minFeatureScale,
       maxFeatureScale,
     );
+    _range(
+      jawWidth,
+      VrAvatarConstants.keyJawWidth,
+      minJawWidth,
+      maxJawWidth,
+    );
+    _range(
+      noseScale,
+      VrAvatarConstants.keyNoseScale,
+      minNoseScale,
+      maxNoseScale,
+    );
+    _range(
+      browTilt,
+      VrAvatarConstants.keyBrowTilt,
+      minBrowTilt,
+      maxBrowTilt,
+    );
   }
 
   static const double minHeightMeters = 1.0;
@@ -67,6 +104,17 @@ class VrAvatarAppearance {
   static const double maxHeadScale = 1.25;
   static const double minFeatureScale = .6;
   static const double maxFeatureScale = 1.4;
+  static const double minJawWidth = .75;
+  static const double maxJawWidth = 1.25;
+  static const double minNoseScale = .75;
+  static const double maxNoseScale = 1.3;
+  static const double minBrowTilt = -1.0;
+  static const double maxBrowTilt = 1.0;
+
+  static const int defaultSkinToneArgb = 0xffe0a982;
+  static const int defaultHairColorArgb = 0xff2b221e;
+  static const int defaultEyeColorArgb = 0xff2e6ca4;
+
   static const List<int> palette = <int>[
     0xff3978c6,
     0xff8258c9,
@@ -74,6 +122,37 @@ class VrAvatarAppearance {
     0xff289b85,
     0xffd2ad45,
     0xff66869a,
+  ];
+
+  static const List<int> skinTonePalette = <int>[
+    0xfff6d7c3,
+    0xffeec2a2,
+    0xffe0a982,
+    0xffc98b63,
+    0xffaa6e48,
+    0xff8c5332,
+    0xff693b22,
+    0xff472718,
+  ];
+
+  static const List<int> hairColorPalette = <int>[
+    0xff1e1b1a,
+    0xff2b221e,
+    0xff6e4327,
+    0xffc89b54,
+    0xffb83b2a,
+    0xffd9dee6,
+    0xff22d3ee,
+    0xff9333ea,
+  ];
+
+  static const List<int> eyeColorPalette = <int>[
+    0xff3b2820,
+    0xff2e6ca4,
+    0xff2f855a,
+    0xff977438,
+    0xff64748b,
+    0xff00e5ff,
   ];
 
   final VrAvatarSpecies species;
@@ -95,6 +174,39 @@ class VrAvatarAppearance {
   /// importing a profile or sharing this string never grants a reward.
   final String? cosmeticId;
 
+  /// Skin color used for humanoid faces/hands (independent from outfit [bodyColorArgb]).
+  final int skinToneArgb;
+
+  /// Hair and facial-hair base color.
+  final int hairColorArgb;
+
+  /// Iris color used for expressive eyes.
+  final int eyeColorArgb;
+
+  /// Hair silhouette style.
+  final VrAvatarHairStyle hairStyle;
+
+  /// Beard/mustache style.
+  final VrAvatarFacialHair facialHair;
+
+  /// Glasses, visor shades, or cyber goggles.
+  final VrAvatarEyewear eyewear;
+
+  /// Cranial and jawline silhouette preset.
+  final VrAvatarFaceShape faceShape;
+
+  /// Resting facial expression & personality mood.
+  final VrAvatarExpression expression;
+
+  /// Relative lower-jaw width (`0.75..1.25`) for stylized facial sculpting & Anyone3D RBF fit.
+  final double jawWidth;
+
+  /// Relative nose prominence (`0.75..1.30`).
+  final double noseScale;
+
+  /// Resting brow tilt (`-1.0` earnest/intense to `+1.0` open/curious).
+  final double browTilt;
+
   /// Lossy compatibility projection for hosts that only know the old styles.
   VrAvatarStyle get style => switch (species) {
     VrAvatarSpecies.robot => VrAvatarStyle.robot,
@@ -114,6 +226,17 @@ class VrAvatarAppearance {
     VrAvatarVoiceGender? voiceGender,
     String? cosmeticId,
     bool clearCosmetic = false,
+    int? skinToneArgb,
+    int? hairColorArgb,
+    int? eyeColorArgb,
+    VrAvatarHairStyle? hairStyle,
+    VrAvatarFacialHair? facialHair,
+    VrAvatarEyewear? eyewear,
+    VrAvatarFaceShape? faceShape,
+    VrAvatarExpression? expression,
+    double? jawWidth,
+    double? noseScale,
+    double? browTilt,
   }) => VrAvatarAppearance(
     style: style,
     species: species ?? (style == null ? this.species : null),
@@ -125,6 +248,17 @@ class VrAvatarAppearance {
     pattern: pattern ?? this.pattern,
     voiceGender: voiceGender ?? this.voiceGender,
     cosmeticId: clearCosmetic ? null : cosmeticId ?? this.cosmeticId,
+    skinToneArgb: skinToneArgb ?? this.skinToneArgb,
+    hairColorArgb: hairColorArgb ?? this.hairColorArgb,
+    eyeColorArgb: eyeColorArgb ?? this.eyeColorArgb,
+    hairStyle: hairStyle ?? this.hairStyle,
+    facialHair: facialHair ?? this.facialHair,
+    eyewear: eyewear ?? this.eyewear,
+    faceShape: faceShape ?? this.faceShape,
+    expression: expression ?? this.expression,
+    jawWidth: jawWidth ?? this.jawWidth,
+    noseScale: noseScale ?? this.noseScale,
+    browTilt: browTilt ?? this.browTilt,
   );
 
   Map<String, dynamic> toJson() => {
@@ -139,6 +273,25 @@ class VrAvatarAppearance {
     if (voiceGender != VrAvatarVoiceGender.system)
       VrAvatarConstants.keyVoiceGender: voiceGender.name,
     if (cosmeticId != null) 'cosmeticId': cosmeticId,
+    if (skinToneArgb != defaultSkinToneArgb)
+      VrAvatarConstants.keySkinToneArgb: skinToneArgb,
+    if (hairColorArgb != defaultHairColorArgb)
+      VrAvatarConstants.keyHairColorArgb: hairColorArgb,
+    if (eyeColorArgb != defaultEyeColorArgb)
+      VrAvatarConstants.keyEyeColorArgb: eyeColorArgb,
+    if (hairStyle != VrAvatarHairStyle.classic)
+      VrAvatarConstants.keyHairStyle: hairStyle.name,
+    if (facialHair != VrAvatarFacialHair.none)
+      VrAvatarConstants.keyFacialHair: facialHair.name,
+    if (eyewear != VrAvatarEyewear.none)
+      VrAvatarConstants.keyEyewear: eyewear.name,
+    if (faceShape != VrAvatarFaceShape.balanced)
+      VrAvatarConstants.keyFaceShape: faceShape.name,
+    if (expression != VrAvatarExpression.friendly)
+      VrAvatarConstants.keyExpression: expression.name,
+    if (jawWidth != 1.0) VrAvatarConstants.keyJawWidth: jawWidth,
+    if (noseScale != 1.0) VrAvatarConstants.keyNoseScale: noseScale,
+    if (browTilt != 0.0) VrAvatarConstants.keyBrowTilt: browTilt,
   };
 
   factory VrAvatarAppearance.fromJson(Map<String, dynamic> json) {
@@ -185,6 +338,59 @@ class VrAvatarAppearance {
               )
             : VrAvatarVoiceGender.system,
         cosmeticId: cosmetic as String?,
+        skinToneArgb: json.containsKey(VrAvatarConstants.keySkinToneArgb)
+            ? _readInt(json, VrAvatarConstants.keySkinToneArgb)
+            : defaultSkinToneArgb,
+        hairColorArgb: json.containsKey(VrAvatarConstants.keyHairColorArgb)
+            ? _readInt(json, VrAvatarConstants.keyHairColorArgb)
+            : defaultHairColorArgb,
+        eyeColorArgb: json.containsKey(VrAvatarConstants.keyEyeColorArgb)
+            ? _readInt(json, VrAvatarConstants.keyEyeColorArgb)
+            : defaultEyeColorArgb,
+        hairStyle: json.containsKey(VrAvatarConstants.keyHairStyle)
+            ? _readEnum(
+                json,
+                VrAvatarConstants.keyHairStyle,
+                VrAvatarHairStyle.values,
+              )
+            : VrAvatarHairStyle.classic,
+        facialHair: json.containsKey(VrAvatarConstants.keyFacialHair)
+            ? _readEnum(
+                json,
+                VrAvatarConstants.keyFacialHair,
+                VrAvatarFacialHair.values,
+              )
+            : VrAvatarFacialHair.none,
+        eyewear: json.containsKey(VrAvatarConstants.keyEyewear)
+            ? _readEnum(
+                json,
+                VrAvatarConstants.keyEyewear,
+                VrAvatarEyewear.values,
+              )
+            : VrAvatarEyewear.none,
+        faceShape: json.containsKey(VrAvatarConstants.keyFaceShape)
+            ? _readEnum(
+                json,
+                VrAvatarConstants.keyFaceShape,
+                VrAvatarFaceShape.values,
+              )
+            : VrAvatarFaceShape.balanced,
+        expression: json.containsKey(VrAvatarConstants.keyExpression)
+            ? _readEnum(
+                json,
+                VrAvatarConstants.keyExpression,
+                VrAvatarExpression.values,
+              )
+            : VrAvatarExpression.friendly,
+        jawWidth: json.containsKey(VrAvatarConstants.keyJawWidth)
+            ? _readDouble(json, VrAvatarConstants.keyJawWidth)
+            : 1.0,
+        noseScale: json.containsKey(VrAvatarConstants.keyNoseScale)
+            ? _readDouble(json, VrAvatarConstants.keyNoseScale)
+            : 1.0,
+        browTilt: json.containsKey(VrAvatarConstants.keyBrowTilt)
+            ? _readDouble(json, VrAvatarConstants.keyBrowTilt)
+            : 0.0,
       );
     } on ArgumentError catch (error) {
       throw FormatException(
@@ -204,10 +410,21 @@ class VrAvatarAppearance {
       other.featureScale == featureScale &&
       other.pattern == pattern &&
       other.voiceGender == voiceGender &&
-      other.cosmeticId == cosmeticId;
+      other.cosmeticId == cosmeticId &&
+      other.skinToneArgb == skinToneArgb &&
+      other.hairColorArgb == hairColorArgb &&
+      other.eyeColorArgb == eyeColorArgb &&
+      other.hairStyle == hairStyle &&
+      other.facialHair == facialHair &&
+      other.eyewear == eyewear &&
+      other.faceShape == faceShape &&
+      other.expression == expression &&
+      other.jawWidth == jawWidth &&
+      other.noseScale == noseScale &&
+      other.browTilt == browTilt;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     species,
     bodyColorArgb,
     accentColorArgb,
@@ -217,7 +434,18 @@ class VrAvatarAppearance {
     pattern,
     voiceGender,
     cosmeticId,
-  );
+    skinToneArgb,
+    hairColorArgb,
+    eyeColorArgb,
+    hairStyle,
+    facialHair,
+    eyewear,
+    faceShape,
+    expression,
+    jawWidth,
+    noseScale,
+    browTilt,
+  ]);
 }
 
 VrAvatarSpecies _speciesForStyle(VrAvatarStyle style) => switch (style) {

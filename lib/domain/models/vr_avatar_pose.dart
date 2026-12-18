@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../utils/enums/vr_avatar_expression.dart';
+
 /// Declarative, renderer-independent humanoid/avatar pose state.
 ///
 /// Adapted from the procedural rig kinematics in Lemo-Opuscar
@@ -31,9 +33,46 @@ class VrAvatarPose {
     this.leftLegSwing = 0.0,
     this.rightLegSwing = 0.0,
     this.blink = 0.0,
+    this.smile = 0.0,
+    this.jawOpen = 0.0,
+    this.frown = 0.0,
+    this.sad = 0.0,
+    this.browRaise = 0.0,
+    this.eyeLookX = 0.0,
+    this.eyeLookY = 0.0,
   });
 
   static const VrAvatarPose neutral = VrAvatarPose();
+
+  /// Maps a personality [VrAvatarExpression] into continuous Anyone3D-aligned
+  /// expression blend weights (`smile`, `jawOpen`, `frown`, `sad`, `browRaise`).
+  factory VrAvatarPose.fromExpression(VrAvatarExpression expression) {
+    return switch (expression) {
+      VrAvatarExpression.friendly => const VrAvatarPose(
+        smile: 0.34,
+        browRaise: 0.08,
+      ),
+      VrAvatarExpression.curious => const VrAvatarPose(
+        smile: 0.14,
+        browRaise: 0.45,
+        tilt: 0.06,
+      ),
+      VrAvatarExpression.focused => const VrAvatarPose(
+        frown: 0.30,
+        browRaise: -0.22,
+      ),
+      VrAvatarExpression.cheerful => const VrAvatarPose(
+        smile: 0.80,
+        jawOpen: 0.12,
+        browRaise: 0.24,
+      ),
+      VrAvatarExpression.calm => const VrAvatarPose(smile: 0.14),
+      VrAvatarExpression.surprised => const VrAvatarPose(
+        jawOpen: 0.56,
+        browRaise: 0.72,
+      ),
+    };
+  }
 
   /// Generates a walk-cycle pose at stride phase [phi] (radians) and [amplitude].
   ///
@@ -117,8 +156,39 @@ class VrAvatarPose {
   final double rightLegSwing;
   final double blink;
 
+  /// Continuous smile weight (`0..1`) aligned with Anyone3D `smile` shape key.
+  final double smile;
+
+  /// Continuous jaw opening (`0..1`) for speech lip-sync and surprise (`open`).
+  final double jawOpen;
+
+  /// Continuous brow/mouth tension (`0..1`) aligned with Anyone3D `frown`.
+  final double frown;
+
+  /// Continuous empathetic/downcast mouth & brow weight (`0..1`, Anyone3D `sad`).
+  final double sad;
+
+  /// Continuous eyebrow elevation (`-1` furrowed .. `+1` raised).
+  final double browRaise;
+
+  /// Horizontal eye gaze / saccade offset (`-1` left .. `+1` right).
+  final double eyeLookX;
+
+  /// Vertical eye gaze / saccade offset (`-1` down .. `+1` up).
+  final double eyeLookY;
+
   /// Vertical eye scale factor (`1.0` open, `0.15` closed blink).
   double get eyeScaleY => 1.0 - 0.85 * blink.clamp(0.0, 1.0);
+
+  /// Five ordered continuous morph target weights matching `VrParametricHeadMesh`
+  /// and Anyone3D (`[smile, jawOpen, blink, frown, sad]`).
+  List<double> get morphWeights => <double>[
+    smile.clamp(0.0, 1.0),
+    jawOpen.clamp(0.0, 1.0),
+    blink.clamp(0.0, 1.0),
+    frown.clamp(0.0, 1.0),
+    sad.clamp(0.0, 1.0),
+  ];
 
   /// Linearly blends between two [VrAvatarPose] states without pose popping.
   static VrAvatarPose lerp(VrAvatarPose a, VrAvatarPose b, double t) {
@@ -139,6 +209,13 @@ class VrAvatarPose {
       leftLegSwing: l(a.leftLegSwing, b.leftLegSwing),
       rightLegSwing: l(a.rightLegSwing, b.rightLegSwing),
       blink: l(a.blink, b.blink),
+      smile: l(a.smile, b.smile),
+      jawOpen: l(a.jawOpen, b.jawOpen),
+      frown: l(a.frown, b.frown),
+      sad: l(a.sad, b.sad),
+      browRaise: l(a.browRaise, b.browRaise),
+      eyeLookX: l(a.eyeLookX, b.eyeLookX),
+      eyeLookY: l(a.eyeLookY, b.eyeLookY),
     );
   }
 
@@ -157,6 +234,13 @@ class VrAvatarPose {
     double? leftLegSwing,
     double? rightLegSwing,
     double? blink,
+    double? smile,
+    double? jawOpen,
+    double? frown,
+    double? sad,
+    double? browRaise,
+    double? eyeLookX,
+    double? eyeLookY,
   }) {
     return VrAvatarPose(
       sit: sit ?? this.sit,
@@ -173,6 +257,13 @@ class VrAvatarPose {
       leftLegSwing: leftLegSwing ?? this.leftLegSwing,
       rightLegSwing: rightLegSwing ?? this.rightLegSwing,
       blink: blink ?? this.blink,
+      smile: smile ?? this.smile,
+      jawOpen: jawOpen ?? this.jawOpen,
+      frown: frown ?? this.frown,
+      sad: sad ?? this.sad,
+      browRaise: browRaise ?? this.browRaise,
+      eyeLookX: eyeLookX ?? this.eyeLookX,
+      eyeLookY: eyeLookY ?? this.eyeLookY,
     );
   }
 }
